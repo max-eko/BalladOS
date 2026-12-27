@@ -75,13 +75,33 @@ static void fb_pattern(struct limine_framebuffer *fb) {
 static void fb_putchar(struct limine_framebuffer *fb, uint8_t c, size_t cx, size_t cy, uint32_t fg, uint32_t bg) {
   volatile uint32_t *fb_ptr = fb->address;
   size_t stride = fb->pitch / sizeof(uint32_t);
-  
+
   for (size_t y = 0; y < FONT_HEIGHT; y++) {
     uint8_t bits = font[c][y];
     for (size_t x = 0; x < FONT_WIDTH; x++) {
       if (cx + x >= fb->width || cy + y >= fb->height) continue;
       bool lit = bits & (0x80u >> x);
       fb_ptr[(cy + y) * stride + cx + x] = lit ? fg : bg;
+    }
+  }
+}
+
+static void fb_writef(struct limine_framebuffer *fb, const uint8_t* string, size_t len, size_t sx, size_t sy, uint32_t fg, uint32_t bg) {
+  size_t x = sx;
+  size_t y = sy;
+
+  for (size_t i = 0; i < len; i++) {
+    if (string[i] == '\n') {
+      x = 0;
+      y += FONT_HEIGHT;
+    } else {
+      fb_putchar(fb, string[i], x, y, fg, bg);
+      if ( x == (fb->width / FONT_WIDTH)) {
+        x = 0;
+        y += FONT_HEIGHT;
+      } else {
+        x += FONT_WIDTH;
+      }
     }
   }
 }
@@ -112,7 +132,7 @@ void kmain(void) {
 
     uint32_t fg = fb_pixel(framebuffer, 255, 255, 255);
     uint32_t bg = fb_pixel(framebuffer, 0, 0, 0);
-    fb_putchar(framebuffer, 'A', 0, 0, fg, bg);
+    fb_writef(framebuffer, "Hello, world!", 15, 0, 0, fg, bg);
   }
 
   // We're done, just hang...
