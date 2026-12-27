@@ -86,6 +86,14 @@ static void fb_putchar(struct limine_framebuffer *fb, uint8_t c, size_t cx, size
   }
 }
 
+size_t strlen(const char* str) {
+  size_t i = 0;
+  while (str[i] != '\0') {
+    i++;
+  }
+  return i;
+}
+
 static void fb_writef(struct limine_framebuffer *fb, const uint8_t* string, size_t len, size_t sx, size_t sy, uint32_t fg, uint32_t bg) {
   size_t x = sx;
   size_t y = sy;
