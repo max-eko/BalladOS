@@ -44,6 +44,9 @@ static noreturn void hcf(void) {
   }
 }
 
+size_t row = 0;
+size_t col = 0;
+
 // Scale an 8-bit colour channel value to the size the framebuffer gives the
 // channel and move it into place within a pixel.
 static uint32_t fb_channel(uint8_t value, uint8_t mask_size, uint8_t mask_shift) {
@@ -115,6 +118,13 @@ static void fb_writef(struct limine_framebuffer *fb, const uint8_t* string, size
   }
 }
 
+static void fb_printf(struct limine_framebuffer *fb, const char* str) {
+  uint32_t fg = fb_pixel(fb, 255, 255, 255);
+  uint32_t bg = fb_pixel(fb, 0, 0, 0);
+  fb_writef(fb, str, row, col, fg, bg);
+  // TODO: Implement row and col increasing whenever fb_printf is called (perhaps do along with implementing a stdout)
+}
+
 // The following will be our kernel's entry point. If renaming kmain() to
 // something else, make sure to change the linker script accordingly.
 void kmain(void) {
@@ -141,7 +151,7 @@ void kmain(void) {
 
     uint32_t fg = fb_pixel(framebuffer, 255, 255, 255);
     uint32_t bg = fb_pixel(framebuffer, 0, 0, 0);
-    fb_writef(framebuffer, "Hello, world!", 0, 0, fg, bg);
+    fb_printf(framebuffer, "Hello, world! \n");
   }
 
   // We're done, just hang...
