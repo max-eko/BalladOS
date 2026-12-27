@@ -52,6 +52,7 @@ static noreturn void hcf(void) {
 
 size_t row = 0;
 size_t col = 0;
+struct limine_framebuffer *framebuffer;
 
 // Scale an 8-bit colour channel value to the size the framebuffer gives the
 // channel and move it into place within a pixel.
@@ -128,10 +129,10 @@ static void fb_writef(struct limine_framebuffer *fb, const uint8_t* string, size
   }
 }
 
-static void fb_printf(struct limine_framebuffer *fb, const char* str) {
-  uint32_t fg = fb_pixel(fb, 255, 255, 255);
-  uint32_t bg = fb_pixel(fb, 0, 0, 0);
-  fb_writef(fb, str, col * FONT_WIDTH, row * FONT_HEIGHT, fg, bg);
+static void fb_printf(const char* str) {
+  uint32_t fg = fb_pixel(framebuffer, 255, 255, 255);
+  uint32_t bg = fb_pixel(framebuffer, 0, 0, 0);
+  fb_writef(framebuffer, str, col * FONT_WIDTH, row * FONT_HEIGHT, fg, bg);
 }
 
 // The following will be our kernel's entry point. If renaming kmain() to
@@ -150,7 +151,7 @@ void kmain(void) {
 
   // Print the pattern to every framebuffer.
   for (size_t i = 0; i < framebuffer_request.response->framebuffer_count; i++) {
-    struct limine_framebuffer *framebuffer = framebuffer_request.response->framebuffers[i];
+    framebuffer = framebuffer_request.response->framebuffers[i];
 
     // Ensure the framebuffer has 32-bit RGB pixels, the only kind we
     // handle.
@@ -158,8 +159,8 @@ void kmain(void) {
       hcf();
     }
 
-    fb_printf(framebuffer, "Hello, world! \n");
-    fb_printf(framebuffer, "...and hello kernel too! \n");
+    fb_printf("Hello, world! \n");
+    fb_printf("...and hello kernel too! \n");
   }
 
   // We're done, just hang...
