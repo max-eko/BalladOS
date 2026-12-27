@@ -1,3 +1,8 @@
+/*
+* TODO: Implement NULL checking inside of fb_printf and fb_writef when converting to syscalls or libc functions
+* TODO: Implement full printf functionality inside fb_printf
+*/
+
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -5,6 +10,7 @@
 #include <limine.h>
 
 #include "font.h"
+#include "driver/keyboard.h"
 
 // Set the base revision to 6, this is recommended as this is the latest base
 // revision described by the Limine boot protocol specification. See
@@ -89,7 +95,7 @@ static void fb_putchar(struct limine_framebuffer *fb, uint8_t c, size_t cx, size
   }
 }
 
-size_t strlen(const char* str) {
+size_t strlen(const unsigned char* str) {
   size_t i = 0;
   while (str[i] != '\0') {
     i++;
@@ -106,14 +112,18 @@ static void fb_writef(struct limine_framebuffer *fb, const uint8_t* string, size
     if (string[i] == '\n') {
       x = 0;
       y += FONT_HEIGHT;
+      col = 0;
+      row++;
     } else {
-      fb_putchar(fb, string[i], x, y, fg, bg);
-      if ( x == (fb->width / FONT_WIDTH)) {
+      if (col >= fb->width / FONT_WIDTH) {
         x = 0;
         y += FONT_HEIGHT;
-      } else {
-        x += FONT_WIDTH;
+        col = 0;
+        row++;
       }
+      fb_putchar(fb, string[i], x, y, fg, bg);
+      x += FONT_WIDTH;
+      col++;
     }
   }
 }
@@ -121,8 +131,7 @@ static void fb_writef(struct limine_framebuffer *fb, const uint8_t* string, size
 static void fb_printf(struct limine_framebuffer *fb, const char* str) {
   uint32_t fg = fb_pixel(fb, 255, 255, 255);
   uint32_t bg = fb_pixel(fb, 0, 0, 0);
-  fb_writef(fb, str, row, col, fg, bg);
-  // TODO: Implement row and col increasing whenever fb_printf is called (perhaps do along with implementing a stdout)
+  fb_writef(fb, str, col * FONT_WIDTH, row * FONT_HEIGHT, fg, bg);
 }
 
 // The following will be our kernel's entry point. If renaming kmain() to
@@ -149,9 +158,8 @@ void kmain(void) {
       hcf();
     }
 
-    uint32_t fg = fb_pixel(framebuffer, 255, 255, 255);
-    uint32_t bg = fb_pixel(framebuffer, 0, 0, 0);
     fb_printf(framebuffer, "Hello, world! \n");
+    fb_printf(framebuffer, "...and hello kernel too! \n");
   }
 
   // We're done, just hang...
