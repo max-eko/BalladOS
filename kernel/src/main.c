@@ -94,9 +94,10 @@ size_t strlen(const char* str) {
   return i;
 }
 
-static void fb_writef(struct limine_framebuffer *fb, const uint8_t* string, size_t len, size_t sx, size_t sy, uint32_t fg, uint32_t bg) {
+static void fb_writef(struct limine_framebuffer *fb, const uint8_t* string, size_t sx, size_t sy, uint32_t fg, uint32_t bg) {
   size_t x = sx;
   size_t y = sy;
+  size_t len = strlen(string);
 
   for (size_t i = 0; i < len; i++) {
     if (string[i] == '\n') {
@@ -140,7 +141,7 @@ void kmain(void) {
 
     uint32_t fg = fb_pixel(framebuffer, 255, 255, 255);
     uint32_t bg = fb_pixel(framebuffer, 0, 0, 0);
-    fb_writef(framebuffer, "Hello, world!", 15, 0, 0, fg, bg);
+    fb_writef(framebuffer, "Hello, world!", 0, 0, fg, bg);
   }
 
   // We're done, just hang...
