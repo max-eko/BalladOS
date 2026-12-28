@@ -11,6 +11,7 @@
 
 #include "fb.h"
 #include "tty.h"
+#include "keymap.h"
 #include "driver/keyboard.h"
 
 // Set the base revision to 6, this is recommended as this is the latest base
@@ -52,6 +53,7 @@ static noreturn void hcf(void) {
 }
 
 struct limine_framebuffer *framebuffer;
+bool clicked;
 
 // Scale an 8-bit colour channel value to the size the framebuffer gives the
 // channel and move it into place within a pixel.
@@ -66,6 +68,11 @@ uint32_t fb_pixel(struct limine_framebuffer *fb, uint8_t red, uint8_t green, uin
   return fb_channel(red, fb->red_mask_size, fb->red_mask_shift)
     | fb_channel(green, fb->green_mask_size, fb->green_mask_shift)
     | fb_channel(blue, fb->blue_mask_size, fb->blue_mask_shift);
+}
+
+void handle_input(uint8_t scancode) {
+  terminal_putchar(kbd_US[scancode]);
+  clicked = true;
 }
 
 // The following will be our kernel's entry point. If renaming kmain() to
@@ -91,6 +98,8 @@ void kmain(void) {
     if (framebuffer->memory_model != LIMINE_FRAMEBUFFER_RGB || framebuffer->bpp != 32) {
       hcf();
     }
+
+    register_keyboard_callback(handle_input);
 
     terminal_initialize();
 
