@@ -72,7 +72,7 @@
             mtools
           ] ++ lib.optionals (arch == "x86_64") [ nasm ];
 
-          # Populate the dependencies that GNUmakefile would otherwise fetch
+          # Populates the dependencies that GNUmakefile would otherwise fetch
           # over the network, then mark them as already obtained.
           preBuild = ''
             cp ${sources.limine} limine-binary.tar.gz
