@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 
-unsigned char get_pressed_key();
+void keyboard_handler_main();
+void register_keyboard_callback();
 
 #endif
