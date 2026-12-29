@@ -1,5 +1,6 @@
 #include <string.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #ifdef memmove
 #   undef memmove
